@@ -1,0 +1,6 @@
+{
+  "name": "PashuHaat",
+  "description": "Trusted Indian livestock marketplace to buy and sell cows, buffaloes, goats, horses, and other animals with verified PIN-code delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

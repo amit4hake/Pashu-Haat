@@ -1,0 +1,477 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated to the authenticated owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 15,
+          "pattern": "^[0-9+\\- ]{0,15}$"
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["hi", "en", "bho", "mr", "gu", "pa", "ta", "te", "bn"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "DeliveryAddress": {
+      "title": "DeliveryAddress",
+      "description": "Saved professional delivery address with India Post PIN code metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "enum": ["Home", "Farm", "Dairy", "Stable", "Other"]
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[6-9][0-9]{9}$"
+        },
+        "altPhone": {
+          "type": "string",
+          "maxLength": 15,
+          "pattern": "^([6-9][0-9]{9})?$"
+        },
+        "pincode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[1-9][0-9]{5}$"
+        },
+        "postOffice": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "locality": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "landmark": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "district": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "label",
+        "recipientName",
+        "phone",
+        "pincode",
+        "postOffice",
+        "locality",
+        "district",
+        "state",
+        "country",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentMethodRecord": {
+      "title": "PaymentMethodRecord",
+      "description": "Owner-isolated saved Bank Account or UPI ID for payouts and checkout.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "methodType": {
+          "type": "string",
+          "enum": ["upi", "bank", "card"]
+        },
+        "holderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "ifsc": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "maskedNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "methodType", "holderName", "maskedNumber", "isDefault", "createdAt", "updatedAt"]
+    },
+    "LivestockListing": {
+      "title": "LivestockListing",
+      "description": "Public livestock listing posted by verified sellers with discount and free delivery radius.",
+      "type": "object",
+      "properties": {
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["cow", "buffalo", "goat", "horse", "other"]
+        },
+        "subType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 120
+        },
+        "breed": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "ageMonths": {
+          "type": "number"
+        },
+        "milkYieldLiters": {
+          "type": "number"
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Female", "Male", "Pair"]
+        },
+        "vaccinated": {
+          "type": "boolean"
+        },
+        "mrpInr": {
+          "type": "number"
+        },
+        "discountPercent": {
+          "type": "number"
+        },
+        "priceInr": {
+          "type": "number"
+        },
+        "freeDeliveryKm": {
+          "type": "number"
+        },
+        "deliveryFeeInr": {
+          "type": "number"
+        },
+        "pincode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[1-9][0-9]{5}$"
+        },
+        "locationCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "locationState": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 800
+        },
+        "imageKey": {
+          "type": "string",
+          "enum": ["cow", "buffalo", "goat", "horse", "other"]
+        },
+        "photoDataUrl": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "reserved", "sold"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sellerId",
+        "sellerName",
+        "category",
+        "subType",
+        "title",
+        "breed",
+        "ageMonths",
+        "milkYieldLiters",
+        "weightKg",
+        "gender",
+        "vaccinated",
+        "mrpInr",
+        "discountPercent",
+        "priceInr",
+        "freeDeliveryKm",
+        "deliveryFeeInr",
+        "pincode",
+        "locationCity",
+        "locationState",
+        "description",
+        "imageKey",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LivestockOrder": {
+      "title": "LivestockOrder",
+      "description": "Purchase order for livestock with verified buyer delivery address.",
+      "type": "object",
+      "properties": {
+        "buyerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "listingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "listingTitle": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["cow", "buffalo", "goat", "horse", "other"]
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unitPriceInr": {
+          "type": "number"
+        },
+        "deliveryFeeInr": {
+          "type": "number"
+        },
+        "totalInr": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Cash on Delivery", "UPI on Delivery", "Bank Transfer", "Card / KCC", "Wallet / EMI"]
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "recipientPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[6-9][0-9]{9}$"
+        },
+        "deliveryPincode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[1-9][0-9]{5}$"
+        },
+        "deliveryPostOffice": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "deliveryLocality": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "deliveryDistrict": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "deliveryState": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "deliveryLandmark": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": ["placed", "confirmed", "in_transit", "delivered", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "buyerId",
+        "sellerId",
+        "sellerName",
+        "listingId",
+        "listingTitle",
+        "category",
+        "quantity",
+        "unitPriceInr",
+        "deliveryFeeInr",
+        "totalInr",
+        "paymentMethod",
+        "recipientName",
+        "recipientPhone",
+        "deliveryPincode",
+        "deliveryPostOffice",
+        "deliveryLocality",
+        "deliveryDistrict",
+        "deliveryState",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account documents readable and writable only by the owner."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/DeliveryAddress" },
+      "description": "Owner-isolated delivery addresses synced with India Post PIN code data."
+    },
+    "/users/{userId}/paymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/PaymentMethodRecord" },
+      "description": "Owner-isolated masked Bank Account, UPI ID, and Card methods."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/LivestockListing" },
+      "description": "Public livestock marketplace catalog listings without seller PII."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/LivestockOrder" },
+      "description": "Livestock purchase orders accessible strictly by the buyer, seller, or verified admin."
+    }
+  }
+}

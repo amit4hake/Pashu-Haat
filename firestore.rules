@@ -1,0 +1,352 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection test document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        (request.auth.token.phone_number is string && request.auth.token.phone_number.size() >= 10)
+      );
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.phone_number == '+919241287617' ||
+        (request.auth.token.email == 'notsadamit@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidIndianPhone(val) {
+      return val is string && val.size() >= 10 && val.size() <= 15 && val.matches('^[6-9][0-9]{9}$');
+    }
+
+    function isValidPincode(val) {
+      return val is string && val.size() == 6 && val.matches('^[1-9][0-9]{5}$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 15 && data.phone.matches('^[0-9+\\- ]{0,15}$')))
+        && data.preferredLanguage in ['hi', 'en', 'bho', 'mr', 'gu', 'pa', 'ta', 'te', 'bn']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDeliveryAddress(data) {
+      return data.keys().hasAll([
+          'ownerId', 'label', 'recipientName', 'phone', 'pincode',
+          'postOffice', 'locality', 'district', 'state', 'country',
+          'isDefault', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'label', 'recipientName', 'phone', 'altPhone', 'pincode',
+          'postOffice', 'locality', 'landmark', 'district', 'state', 'country',
+          'isDefault', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.label in ['Home', 'Farm', 'Dairy', 'Stable', 'Other']
+        && data.recipientName is string && data.recipientName.size() >= 2 && data.recipientName.size() <= 80
+        && isValidIndianPhone(data.phone)
+        && (!('altPhone' in data) || (data.altPhone is string && data.altPhone.size() <= 15 && data.altPhone.matches('^([6-9][0-9]{9})?$')))
+        && isValidPincode(data.pincode)
+        && data.postOffice is string && data.postOffice.size() >= 2 && data.postOffice.size() <= 100
+        && data.locality is string && data.locality.size() >= 3 && data.locality.size() <= 160
+        && (!('landmark' in data) || (data.landmark is string && data.landmark.size() <= 120))
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+        && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 60
+        && data.isDefault is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentMethodRecord(data) {
+      return data.keys().hasAll([
+          'ownerId', 'methodType', 'holderName', 'maskedNumber', 'isDefault', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'methodType', 'holderName', 'upiId', 'bankName', 'ifsc',
+          'maskedNumber', 'isDefault', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.methodType in ['upi', 'bank', 'card']
+        && data.holderName is string && data.holderName.size() >= 2 && data.holderName.size() <= 80
+        && (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 80))
+        && (!('bankName' in data) || (data.bankName is string && data.bankName.size() <= 80))
+        && (!('ifsc' in data) || (data.ifsc is string && data.ifsc.size() <= 16))
+        && data.maskedNumber is string && data.maskedNumber.size() >= 4 && data.maskedNumber.size() <= 24
+        && data.isDefault is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLivestockListing(data) {
+      return data.keys().hasAll([
+          'sellerId', 'sellerName', 'category', 'subType', 'title', 'breed',
+          'ageMonths', 'milkYieldLiters', 'weightKg', 'gender', 'vaccinated',
+          'mrpInr', 'discountPercent', 'priceInr', 'freeDeliveryKm', 'deliveryFeeInr',
+          'pincode', 'locationCity', 'locationState',
+          'description', 'imageKey', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sellerId', 'sellerName', 'category', 'subType', 'title', 'breed',
+          'ageMonths', 'milkYieldLiters', 'weightKg', 'gender', 'vaccinated',
+          'mrpInr', 'discountPercent', 'priceInr', 'freeDeliveryKm', 'deliveryFeeInr',
+          'pincode', 'locationCity', 'locationState',
+          'description', 'imageKey', 'photoDataUrl', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.sellerId)
+        && data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80
+        && data.category in ['cow', 'buffalo', 'goat', 'horse', 'other']
+        && data.subType is string && data.subType.size() >= 2 && data.subType.size() <= 60
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 120
+        && data.breed is string && data.breed.size() >= 2 && data.breed.size() <= 80
+        && data.ageMonths is number && data.ageMonths >= 1 && data.ageMonths <= 360
+        && data.milkYieldLiters is number && data.milkYieldLiters >= 0 && data.milkYieldLiters <= 100
+        && data.weightKg is number && data.weightKg >= 1 && data.weightKg <= 2000
+        && data.gender in ['Female', 'Male', 'Pair']
+        && data.vaccinated is bool
+        && data.mrpInr is number && data.mrpInr >= 500 && data.mrpInr <= 6000000
+        && data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 80
+        && data.priceInr is number && data.priceInr >= 500 && data.priceInr <= 5000000 && data.priceInr <= data.mrpInr
+        && data.freeDeliveryKm is number && data.freeDeliveryKm >= 0 && data.freeDeliveryKm <= 1000
+        && data.deliveryFeeInr is number && data.deliveryFeeInr >= 0 && data.deliveryFeeInr <= 100000
+        && isValidPincode(data.pincode)
+        && data.locationCity is string && data.locationCity.size() >= 2 && data.locationCity.size() <= 80
+        && data.locationState is string && data.locationState.size() >= 2 && data.locationState.size() <= 80
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 800
+        && data.imageKey in ['cow', 'buffalo', 'goat', 'horse', 'other']
+        && (!('photoDataUrl' in data) || (data.photoDataUrl is string && data.photoDataUrl.size() <= 120000))
+        && data.status in ['available', 'reserved', 'sold']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLivestockOrder(data) {
+      return data.keys().hasAll([
+          'buyerId', 'sellerId', 'sellerName', 'listingId', 'listingTitle',
+          'category', 'quantity', 'unitPriceInr', 'deliveryFeeInr', 'totalInr',
+          'paymentMethod', 'recipientName', 'recipientPhone', 'deliveryPincode',
+          'deliveryPostOffice', 'deliveryLocality', 'deliveryDistrict', 'deliveryState',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'buyerId', 'sellerId', 'sellerName', 'listingId', 'listingTitle',
+          'category', 'quantity', 'unitPriceInr', 'deliveryFeeInr', 'totalInr',
+          'paymentMethod', 'recipientName', 'recipientPhone', 'deliveryPincode',
+          'deliveryPostOffice', 'deliveryLocality', 'deliveryDistrict', 'deliveryState',
+          'deliveryLandmark', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.buyerId)
+        && isValidId(data.sellerId)
+        && data.buyerId != data.sellerId
+        && data.sellerName is string && data.sellerName.size() >= 2 && data.sellerName.size() <= 80
+        && isValidId(data.listingId)
+        && data.listingTitle is string && data.listingTitle.size() >= 4 && data.listingTitle.size() <= 120
+        && data.category in ['cow', 'buffalo', 'goat', 'horse', 'other']
+        && data.quantity is number && data.quantity >= 1 && data.quantity <= 50
+        && data.unitPriceInr is number && data.unitPriceInr >= 500 && data.unitPriceInr <= 5000000
+        && data.deliveryFeeInr is number && data.deliveryFeeInr >= 0 && data.deliveryFeeInr <= 100000
+        && data.totalInr is number && data.totalInr == (data.unitPriceInr * data.quantity) + data.deliveryFeeInr
+        && data.paymentMethod in ['Cash on Delivery', 'UPI on Delivery', 'Bank Transfer', 'Card / KCC', 'Wallet / EMI']
+        && data.recipientName is string && data.recipientName.size() >= 2 && data.recipientName.size() <= 80
+        && isValidIndianPhone(data.recipientPhone)
+        && isValidPincode(data.deliveryPincode)
+        && data.deliveryPostOffice is string && data.deliveryPostOffice.size() >= 2 && data.deliveryPostOffice.size() <= 100
+        && data.deliveryLocality is string && data.deliveryLocality.size() >= 3 && data.deliveryLocality.size() <= 160
+        && data.deliveryDistrict is string && data.deliveryDistrict.size() >= 2 && data.deliveryDistrict.size() <= 80
+        && data.deliveryState is string && data.deliveryState.size() >= 2 && data.deliveryState.size() <= 80
+        && (!('deliveryLandmark' in data) || (data.deliveryLandmark is string && data.deliveryLandmark.size() <= 120))
+        && data.status in ['placed', 'confirmed', 'in_transit', 'delivered', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Private User Profile
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'preferredLanguage', 'updatedAt']);
+
+      // 2. Saved Delivery Addresses (Master Gate on parent /users/{userId})
+      match /addresses/{addressId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(addressId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(addressId)
+          && request.auth.uid == userId
+          && isValidDeliveryAddress(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(addressId)
+          && request.auth.uid == userId
+          && isValidDeliveryAddress(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'label', 'recipientName', 'phone', 'altPhone', 'pincode',
+            'postOffice', 'locality', 'landmark', 'district', 'state',
+            'country', 'isDefault', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(addressId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // 3. Saved Payment Methods (Bank Account, UPI, Card)
+      match /paymentMethods/{methodId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(methodId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(methodId)
+          && request.auth.uid == userId
+          && isValidPaymentMethodRecord(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(methodId)
+          && request.auth.uid == userId
+          && isValidPaymentMethodRecord(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isDefault', 'holderName', 'updatedAt']);
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(methodId)
+          && request.auth.uid == userId
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+
+    // 4. Public Livestock Listings (Zero PII)
+    match /listings/{listingId} {
+      allow get: if isValidId(listingId);
+      allow list: if resource.data.status in ['available', 'reserved', 'sold']
+        || (isSignedIn() && resource.data.sellerId == request.auth.uid)
+        || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(listingId)
+        && isValidLivestockListing(incoming())
+        && incoming().sellerId == request.auth.uid
+        && incoming().status == 'available'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(listingId)
+        && isValidLivestockListing(incoming())
+        && (isAdmin() || (existing().sellerId == request.auth.uid && existing().status != 'sold'))
+        && incoming().sellerId == existing().sellerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'breed', 'subType', 'ageMonths', 'milkYieldLiters', 'weightKg',
+            'gender', 'vaccinated', 'mrpInr', 'discountPercent', 'priceInr',
+            'freeDeliveryKm', 'deliveryFeeInr', 'pincode',
+            'locationCity', 'locationState', 'description', 'photoDataUrl', 'status', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser()
+        && isValidId(listingId)
+        && (existing().sellerId == request.auth.uid || isAdmin());
+    }
+
+    // 5. Livestock Orders (Strictly Buyer, Seller, or Admin)
+    match /orders/{orderId} {
+      allow get: if isSignedIn()
+        && isValidId(orderId)
+        && (isAdmin() || resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
+      allow list: if isSignedIn()
+        && (isAdmin() || resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidLivestockOrder(incoming())
+        && incoming().buyerId == request.auth.uid
+        && incoming().status == 'placed'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidLivestockOrder(incoming())
+        && (isAdmin() || !(existing().status in ['delivered', 'cancelled']))
+        && incoming().buyerId == existing().buyerId
+        && incoming().sellerId == existing().sellerId
+        && incoming().listingId == existing().listingId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().buyerId == request.auth.uid
+            && incoming().status == 'cancelled'
+            && existing().status == 'placed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (existing().sellerId == request.auth.uid
+            && incoming().status in ['confirmed', 'in_transit', 'delivered', 'cancelled']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+    }
+  }
+}
