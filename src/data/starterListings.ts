@@ -1,16 +1,24 @@
 import type { AnimalCategory, LivestockListing } from '../types/livestock';
+import cowImg from '../assets/images/cow_gir_dairy_1796648933823.jpg';
+import buffaloImg from '../assets/images/buffalo_murrah_black_1796648934151.jpg';
+import goatImg from '../assets/images/goat_jamunapari_white_1796648934280.jpg';
+import horseImg from '../assets/images/horse_marwari_stallion_1796648934135.jpg';
+import otherImg from '../assets/images/other_livestock_farm_1796648934927.jpg';
+import heroBannerImg from '../assets/images/traditional_buffalo_calf_banner_1796650120288.jpg';
+import secondaryFarmImg from '../assets/images/hero_livestock_farm_1796648933032.jpg';
+import appLogoImg from '../assets/images/pashuhaat_app_logo_1796650119399.jpg';
 
 export const CATEGORY_IMAGES: Record<AnimalCategory, string> = {
-  cow: '/src/assets/images/cow_gir_dairy_1796648933823.jpg',
-  buffalo: '/src/assets/images/buffalo_murrah_black_1796648934151.jpg',
-  goat: '/src/assets/images/goat_jamunapari_white_1796648934280.jpg',
-  horse: '/src/assets/images/horse_marwari_stallion_1796648934135.jpg',
-  other: '/src/assets/images/other_livestock_farm_1796648934927.jpg',
+  cow: cowImg,
+  buffalo: buffaloImg,
+  goat: goatImg,
+  horse: horseImg,
+  other: otherImg,
 };
 
-export const HERO_IMAGE = '/src/assets/images/traditional_buffalo_calf_banner_1796650120288.jpg';
-export const SECONDARY_FARM_IMAGE = '/src/assets/images/hero_livestock_farm_1796648933032.jpg';
-export const APP_LOGO_IMAGE = '/src/assets/images/pashuhaat_app_logo_1796650119399.jpg';
+export const HERO_IMAGE = heroBannerImg;
+export const SECONDARY_FARM_IMAGE = secondaryFarmImg;
+export const APP_LOGO_IMAGE = appLogoImg;
 
 export const OTHER_ANIMAL_SUBTYPES = [
   'Camel (ऊँट)',
